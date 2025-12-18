@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Calculadora de Mensajería Bajo Demanda</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: radial-gradient(circle at top, #ffe57f 0, #f5f5f5 45%, #e0f7fa 100%);
+    }
+
+    .card {
+      width: 100%;
+      max-width: 460px;
+      background: #ffffff;
+      border-radius: 18px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.10);
+      padding: 24px 22px 26px;
+    }
+
+    .card-header {
+      margin-bottom: 18px;
+    }
+
+    .card-title {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: #333;
+    }
+
+    .card-subtitle {
+      font-size: 0.85rem;
+      color: #777;
+      margin-top: 4px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      background: #fff3cd;
+      color: #856404;
+      padding: 4px 9px;
+      border-radius: 999px;
+      margin-top: 10px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    label {
+      font-size: 0.82rem;
+      color: #555;
+      font-weight: 600;
+    }
+
+    input[type="number"] {
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid #ddd;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border 0.2s, box-shadow 0.2s, transform 0.05s;
+      background: #fafafa;
+    }
+
+    input[type="number"]:focus {
+      border-color: #ffc107;
+      box-shadow: 0 0 0 2px rgba(255, 193, 7, 0.2);
+      transform: translateY(-1px);
+      background: #fff;
+    }
+
+    .field small {
+      font-size: 0.72rem;
+      color: #888;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 4px 0 16px;
+    }
+
+    .checkbox-row label {
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: #555;
+    }
+
+    input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: #ffc107;
+      cursor: pointer;
+    }
+
+    .result-card {
+      background: linear-gradient(135deg, #ffca28, #ffb300);
+      border-radius: 16px;
+      padding: 14px 16px;
+      color: #3b2e06;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .result-main-label {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      opacity: 0.9;
+    }
+
+    .result-amount {
+      font-size: 1.9rem;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .result-currency {
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-right: 2px;
+    }
+
+    .result-note {
+      font-size: 0.72rem;
+      margin-top: 4px;
+      opacity: 0.9;
+    }
+
+    .breakdown {
+      font-size: 0.8rem;
+      color: #555;
+      border-top: 1px dashed #ddd;
+      padding-top: 10px;
+    }
+
+    .breakdown-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+
+    .breakdown-row span:last-child {
+      font-weight: 600;
+    }
+
+    .small-print {
+      margin-top: 6px;
+      font-size: 0.7rem;
+      color: #999;
+    }
+
+    @media (max-width: 480px) {
+      .card {
+        padding: 18px 16px 20px;
+      }
+      .grid {
+        grid-template-columns: 1fr;
+      }
+      .result-amount {
+        font-size: 1.6rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="card-header">
+      <div class="badge">Servicio de mensajería bajo demanda</div>
+      <h1 class="card-title">Calculadora de tarifa</h1>
+      <p class="card-subtitle">
+        Ingresa los datos del servicio para estimar el costo.
+      </p>
+    </div>
+
+    <div class="grid">
+      <div class="field">
+        <label for="distance">Distancia total (km)</label>
+        <input id="distance" type="number" min="0" step="0.1" value="3.5" />
+        <small>Incluye el recorrido completo del viaje.</small>
+      </div>
+
+      <div class="field">
+        <label for="stops">Paradas adicionales</label>
+        <input id="stops" type="number" min="0" step="1" value="0" />
+        <small>Paradas extra además del destino principal.</small>
+      </div>
+
+      <div class="field">
+        <label for="wait">Minutos de espera cobrables</label>
+        <input id="wait" type="number" min="0" step="1" value="0" />
+        <small>Sólo los minutos después de los 15 min de cortesía.</small>
+      </div>
+
+      <div class="field">
+        <label for="baseFare">Tarifa base (hasta 3.5 km)</label>
+        <input id="baseFare" type="number" value="4.00" disabled />
+        <small>Se aplica siempre que haya servicio.</small>
+      </div>
+    </div>
+
+    <div class="checkbox-row">
+      <input type="checkbox" id="includeTax" />
+      <label for="includeTax">Incluir ITBMS (7%) en el total</label>
+    </div>
+
+    <div class="result-card">
+      <div>
+        <div class="result-main-label">Total estimado</div>
+        <div class="result-note" id="resultLabel">
+          Sin ITBMS. Los precios son estimados.
+        </div>
+      </div>
+      <div>
+        <span class="result-currency">B/.</span>
+        <span class="result-amount" id="totalAmount">4.00</span>
+      </div>
+    </div>
+
+    <div class="breakdown" id="breakdown">
+      <!-- Aquí se llena el detalle por JavaScript -->
+    </div>
+
+    <p class="small-print">
+      * Tarifas de referencia: ciudad hasta 3.5 km B/. 4.00, parada adicional B/. 3.50,
+      km adicional B/. 0.40, minuto de espera B/. 0.10. Precios sin ITBMS.
+    </p>
+  </div>
+
+  <script>
+    const distanceInput = document.getElementById("distance");
+    const stopsInput = document.getElementById("stops");
+    const waitInput = document.getElementById("wait");
+    const includeTaxInput = document.getElementById("includeTax");
+    const totalAmountEl = document.getElementById("totalAmount");
+    const breakdownEl = document.getElementById("breakdown");
+    const resultLabelEl = document.getElementById("resultLabel");
+
+    const BASE_FARE = 4.0;      // hasta 3.5 km
+    const EXTRA_KM_RATE = 0.40; // por km adicional
+    const EXTRA_STOP_RATE = 3.50;
+    const WAIT_RATE = 0.10;     // por minuto
+    const MAX_BASE_KM = 3.5;
+    const ITBMS_RATE = 0.07;
+
+    function formatMoney(value) {
+      return value.toFixed(2);
+    }
+
+    function calculate() {
+      let distance = parseFloat(distanceInput.value) || 0;
+      let stops = parseInt(stopsInput.value) || 0;
+      let waitMinutes = parseInt(waitInput.value) || 0;
+
+      if (distance < 0) distance = 0;
+      if (stops < 0) stops = 0;
+      if (waitMinutes < 0) waitMinutes = 0;
+
+      // Distancia
+      let extraKm = 0;
+      if (distance > MAX_BASE_KM) {
+        extraKm = distance - MAX_BASE_KM;
+      }
+
+      const distanceCost = BASE_FARE + extraKm * EXTRA_KM_RATE;
+      const stopsCost = stops * EXTRA_STOP_RATE;
+      const waitCost = waitMinutes * WAIT_RATE;
+
+      let subtotal = distanceCost + stopsCost + waitCost;
+      let tax = 0;
+      let total = subtotal;
+
+      if (includeTaxInput.checked) {
+        tax = subtotal * ITBMS_RATE;
+        total = subtotal + tax;
+        resultLabelEl.textContent = "Incluye ITBMS del 7%.";
+      } else {
+        resultLabelEl.textContent = "Sin ITBMS. Los precios son estimados.";
+      }
+
+      totalAmountEl.textContent = formatMoney(total);
+
+      breakdownEl.innerHTML = `
+        <div class="breakdown-row">
+          <span>Mensajería ciudad (${Math.min(distance, MAX_BASE_KM).toFixed(1)} km):</span>
+          <span>B/. ${formatMoney(BASE_FARE)}</span>
+        </div>
+        <div class="breakdown-row">
+          <span>Kilómetros adicionales (${extraKm.toFixed(1)} km):</span>
+          <span>B/. ${formatMoney(extraKm * EXTRA_KM_RATE)}</span>
+        </div>
+        <div class="breakdown-row">
+          <span>Paradas adicionales (${stops}):</span>
+          <span>B/. ${formatMoney(stopsCost)}</span>
+        </div>
+        <div class="breakdown-row">
+          <span>Tiempo de espera (${waitMinutes} min cobrables):</span>
+          <span>B/. ${formatMoney(waitCost)}</span>
+        </div>
+        <div class="breakdown-row">
+          <span>Subtotal:</span>
+          <span>B/. ${formatMoney(subtotal)}</span>
+        </div>
+        ${includeTaxInput.checked ? `
+          <div class="breakdown-row">
+            <span>ITBMS (7%):</span>
+            <span>B/. ${formatMoney(tax)}</span>
+          </div>
+        ` : ""}
+      `;
+    }
+
+    distanceInput.addEventListener("input", calculate);
+    stopsInput.addEventListener("input", calculate);
+    waitInput.addEventListener("input", calculate);
+    includeTaxInput.addEventListener("change", calculate);
+
+    // Cálculo inicial
+    calculate();
+  </script>
+</body>
+</html>
