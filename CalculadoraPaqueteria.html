@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Calculadora de tamaño y tarifa</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: radial-gradient(circle at top, #ffe57f 0, #f5f5f5 45%, #e0f7fa 100%);
+    }
+
+    .card {
+      width: 100%;
+      max-width: 460px;
+      background: #ffffff;
+      border-radius: 18px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.10);
+      padding: 24px 22px 26px;
+    }
+
+    .card-header {
+      margin-bottom: 18px;
+    }
+
+    .card-title {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: #333;
+    }
+
+    .card-subtitle {
+      font-size: 0.85rem;
+      color: #777;
+      margin-top: 4px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      background: #fff3cd;
+      color: #856404;
+      padding: 4px 9px;
+      border-radius: 999px;
+      margin-top: 10px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    label {
+      font-size: 0.82rem;
+      color: #555;
+      font-weight: 600;
+    }
+
+    input[type="number"],
+    select {
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid #ddd;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border 0.2s, box-shadow 0.2s, transform 0.05s;
+      background: #fafafa;
+    }
+
+    input[type="number"]:focus,
+    select:focus {
+      border-color: #ffc107;
+      box-shadow: 0 0 0 2px rgba(255, 193, 7, 0.2);
+      transform: translateY(-1px);
+      background: #fff;
+    }
+
+    .field small {
+      font-size: 0.72rem;
+      color: #888;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 4px 0 12px;
+    }
+
+    .checkbox-row label {
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: #555;
+    }
+
+    input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: #ffc107;
+      cursor: pointer;
+    }
+
+    .result-card {
+      background: linear-gradient(135deg, #ffca28, #ffb300);
+      border-radius: 16px;
+      padding: 14px 16px;
+      color: #3b2e06;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      min-height: 72px;
+    }
+
+    .result-main-label {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      opacity: 0.9;
+    }
+
+    .result-amount {
+      font-size: 1.9rem;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .result-currency {
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-right: 2px;
+    }
+
+    .result-note {
+      font-size: 0.72rem;
+      margin-top: 4px;
+      opacity: 0.9;
+    }
+
+    .result-note.error {
+      color: #b71c1c;
+      font-weight: 600;
+    }
+
+    .breakdown {
+      font-size: 0.8rem;
+      color: #555;
+      border-top: 1px dashed #ddd;
+      padding-top: 10px;
+    }
+
+    .breakdown-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 4px;
+      gap: 8px;
+    }
+
+    .breakdown-row span:last-child {
+      font-weight: 600;
+      text-align: right;
+    }
+
+    .small-print {
+      margin-top: 6px;
+      font-size: 0.7rem;
+      color: #999;
+    }
+
+    @media (max-width: 480px) {
+      .card {
+        padding: 18px 16px 20px;
+      }
+      .grid {
+        grid-template-columns: 1fr;
+      }
+      .result-amount {
+        font-size: 1.6rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="card-header">
+      <div class="badge">Servicio de paquetería</div>
+      <h1 class="card-title">Calculadora de tamaño y tarifa</h1>
+      <p class="card-subtitle">
+        Ingresa las medidas del paquete para estimar el costo.
+      </p>
+    </div>
+
+    <div class="grid">
+      <div class="field">
+        <label for="largo">Largo (cm)</label>
+        <input id="largo" type="number" min="0.1" step="0.1" value="30" />
+        <small>Medida externa aproximada.</small>
+      </div>
+
+      <div class="field">
+        <label for="ancho">Ancho (cm)</label>
+        <input id="ancho" type="number" min="0.1" step="0.1" value="30" />
+        <small>Medida externa aproximada.</small>
+      </div>
+
+      <div class="field">
+        <label for="alto">Profundidad (cm)</label>
+        <input id="alto" type="number" min="0.1" step="0.1" value="30" />
+        <small>Altura o profundidad del paquete.</small>
+      </div>
+
+      <div class="field">
+        <label for="peso">Peso (kg) <span style="color:#b71c1c">*</span></label>
+        <input id="peso" type="number" min="0.01" step="0.01" value="1.00" required />
+        <small>Obligatorio. Peso real del paquete.</small>
+      </div>
+    </div>
+
+    <div class="field" style="margin-bottom:10px;">
+      <label for="zona">Zona / Destino</label>
+      <select id="zona">
+        <option value="ciudad">Ciudad</option>
+        <option value="interior">Interior (cabeceras)</option>
+      </select>
+      <small>Selecciona la zona de entrega.</small>
+    </div>
+
+    <div class="checkbox-row">
+      <input type="checkbox" id="includeTax" />
+      <label for="includeTax">Incluir ITBMS (7%) en el total</label>
+    </div>
+
+    <div class="result-card">
+      <div>
+        <div class="result-main-label">Total estimado</div>
+        <div class="result-note" id="resultLabel">
+          Ingresa medidas y peso para calcular.
+        </div>
+      </div>
+      <div>
+        <span class="result-currency">B/.</span>
+        <span class="result-amount" id="totalAmount">—</span>
+      </div>
+    </div>
+
+    <div class="breakdown" id="breakdown">
+      <!-- Detalle generado por JavaScript -->
+    </div>
+
+    <p class="small-print">
+      * El sistema asigna el tamaño mínimo disponible considerando volumen y peso.
+      Si por medida o por peso se excede un tamaño, se escala al siguiente según la tabla.
+      Tarifas de referencia para ciudad e interior (cabeceras). Precios sin ITBMS, salvo que se indique lo contrario.
+    </p>
+  </div>
+
+  <script>
+    // Referencias a elementos
+    const largoInput = document.getElementById("largo");
+    const anchoInput = document.getElementById("ancho");
+    const altoInput = document.getElementById("alto");
+    const pesoInput = document.getElementById("peso");
+    const zonaSelect = document.getElementById("zona");
+    const includeTaxInput = document.getElementById("includeTax");
+    const totalAmountEl = document.getElementById("totalAmount");
+    const breakdownEl = document.getElementById("breakdown");
+    const resultLabelEl = document.getElementById("resultLabel");
+
+    const ITBMS_RATE = 0.07;
+
+    // Tabla de tamaños (ordenada de menor a mayor capacidad)
+    const SIZES = [
+      {
+        nombre: "Sobre documento",
+        maxVol: 27000,      // asumimos mismo volumen máximo que caja pequeña
+        maxKg: 0.5,
+        ciudad: 3.50,
+        interior: 4.50
+      },
+      {
+        nombre: "Caja pequeña",
+        maxVol: 27000,
+        maxKg: 6,
+        ciudad: 4.25,
+        interior: 7.00
+      },
+      {
+        nombre: "Caja mediana",
+        maxVol: 59616,
+        maxKg: 12,
+        ciudad: 6.50,
+        interior: 9.50
+      },
+      {
+        nombre: "Caja grande",
+        maxVol: 129076,
+        maxKg: 18,
+        ciudad: 10.00,
+        interior: 12.50
+      },
+      {
+        nombre: "Sobre medida 1",
+        maxVol: 282796,
+        maxKg: 25,
+        ciudad: 15.00,
+        interior: 30.00
+      },
+      {
+        nombre: "Sobre medida 2",
+        maxVol: 1321308,
+        maxKg: 75,
+        ciudad: 35.00,
+        interior: 50.00
+      },
+      {
+        nombre: "Sobre medida 3",
+        maxVol: 2870962,
+        maxKg: 100,
+        ciudad: 40.00,
+        interior: 75.00
+      }
+    ];
+
+    function formatMoney(value) {
+      return value.toFixed(2);
+    }
+
+    function calculate() {
+      let largo = parseFloat(largoInput.value);
+      let ancho = parseFloat(anchoInput.value);
+      let alto  = parseFloat(altoInput.value);
+      let peso  = parseFloat(pesoInput.value);
+      const zona = zonaSelect.value; // "ciudad" o "interior"
+
+      // Validaciones básicas
+      if (!largo || !ancho || !alto || !peso || peso <= 0) {
+        totalAmountEl.textContent = "—";
+        resultLabelEl.textContent = "Ingresa largo, ancho, profundidad y peso para calcular.";
+        resultLabelEl.classList.remove("error");
+        breakdownEl.innerHTML = "";
+        return;
+      }
+
+      if (largo < 0) largo = 0;
+      if (ancho < 0) ancho = 0;
+      if (alto  < 0) alto  = 0;
+      if (peso  < 0) peso  = 0;
+
+      const volumen = largo * ancho * alto;
+
+      // Buscar el PRIMER tamaño que soporte volumen y peso
+      let selected = null;
+      for (const size of SIZES) {
+        if (volumen <= size.maxVol && peso <= size.maxKg) {
+          selected = size;
+          break;
+        }
+      }
+
+      if (!selected) {
+        // Fuera de rango
+        totalAmountEl.textContent = "—";
+        resultLabelEl.textContent = "Medidas o peso fuera del rango disponible.";
+        resultLabelEl.classList.add("error");
+
+        breakdownEl.innerHTML = `
+          <div class="breakdown-row">
+            <span>Medidas ingresadas:</span>
+            <span>${largo.toFixed(1)} × ${ancho.toFixed(1)} × ${alto.toFixed(1)} cm</span>
+          </div>
+          <div class="breakdown-row">
+            <span>Volumen calculado:</span>
+            <span>${volumen.toLocaleString("es-PA", { maximumFractionDigits: 0 })} cm³</span>
+          </div>
+          <div class="breakdown-row">
+            <span>Peso ingresado:</span>
+            <span>${peso.toFixed(2)} kg</span>
+          </div>
+          <div class="breakdown-row">
+            <span>Resultado:</span>
+            <span>No hay tamaño que soporte estas medidas/peso.</span>
+          </div>
+        `;
+        return;
+      }
+
+      // Precio base según zona
+      const baseFare = zona === "ciudad" ? selected.ciudad : selected.interior;
+
+      let subtotal = baseFare;
+      let tax = 0;
+      let total = subtotal;
+
+      if (includeTaxInput.checked) {
+        tax = subtotal * ITBMS_RATE;
+        total = subtotal + tax;
+        resultLabelEl.textContent = `Incluye ITBMS (7%). ${zona === "ciudad" ? "Ciudad" : "Interior"} – ${selected.nombre}.`;
+      } else {
+        resultLabelEl.textContent = `${zona === "ciudad" ? "Ciudad" : "Interior"} – ${selected.nombre}. Total sin ITBMS.`;
+      }
+      resultLabelEl.classList.remove("error");
+
+      totalAmountEl.textContent = formatMoney(total);
+
+      // Determinar si el límite vino por volumen o peso, solo como comentario
+      const exceedsPrevBy = getLimitExplanation(volumen, peso);
+
+      // Detalle
+      breakdownEl.innerHTML = `
+        <div class="breakdown-row">
+          <span>Medidas ingresadas:</span>
+          <span>${largo.toFixed(1)} × ${ancho.toFixed(1)} × ${alto.toFixed(1)} cm</span>
+        </div>
+        <div class="breakdown-row">
+          <span>Volumen calculado:</span>
+          <span>${volumen.toLocaleString("es-PA", { maximumFractionDigits: 0 })} cm³</span>
+        </div>
+        <div class="breakdown-row">
+          <span>Peso ingresado:</span>
+          <span>${peso.toFixed(2)} kg</span>
+        </div>
+        <div class="breakdown-row">
+          <span>Tamaño asignado:</span>
+          <span>${selected.nombre} (hasta ${selected.maxKg} kg / ${selected.maxVol.toLocaleString("es-PA")} cm³)</span>
+        </div>
+        <div class="breakdown-row">
+          <span>Zona seleccionada:</span>
+          <span>${zona === "ciudad" ? "Ciudad" : "Interior (cabeceras)"}</span>
+        </div>
+        <div class="breakdown-row">
+          <span>Tarifa base:</span>
+          <span>B/. ${formatMoney(baseFare)}</span>
+        </div>
+        <div class="breakdown-row">
+          <span>Subtotal:</span>
+          <span>B/. ${formatMoney(subtotal)}</span>
+        </div>
+        ${includeTaxInput.checked ? `
+          <div class="breakdown-row">
+            <span>ITBMS (7%):</span>
+            <span>B/. ${formatMoney(tax)}</span>
+          </div>
+          <div class="breakdown-row">
+            <span>Total con ITBMS:</span>
+            <span>B/. ${formatMoney(total)}</span>
+          </div>
+        ` : ""}
+        ${exceedsPrevBy ? `
+          <div class="breakdown-row">
+            <span>Nota:</span>
+            <span>${exceedsPrevBy}</span>
+          </div>
+        ` : ""}
+      `;
+    }
+
+    // Explica si se subió de tamaño por volumen o por peso (informativo)
+    function getLimitExplanation(volumen, peso) {
+      // buscar el tamaño inmediato anterior que no alcanzó
+      let previous = null;
+      for (const size of SIZES) {
+        if (volumen <= size.maxVol && peso <= size.maxKg) {
+          break;
+        }
+        previous = size;
+      }
+
+      if (!previous) return ""; // no hubo tamaño previo que sirviera como referencia
+
+      const volExceeds = volumen > previous.maxVol;
+      const kgExceeds  = peso   > previous.maxKg;
+
+      if (volExceeds && kgExceeds) {
+        return "Se asignó este tamaño porque el anterior se excedía tanto en volumen como en peso.";
+      }
+      if (volExceeds) {
+        return "Se asignó este tamaño porque el anterior se excedía en volumen.";
+      }
+      if (kgExceeds) {
+        return "Se asignó este tamaño porque el anterior se excedía en peso.";
+      }
+      return "";
+    }
+
+    // Listeners
+    [largoInput, anchoInput, altoInput, pesoInput].forEach(el =>
+      el.addEventListener("input", calculate)
+    );
+    zonaSelect.addEventListener("change", calculate);
+    includeTaxInput.addEventListener("change", calculate);
+
+    // Cálculo inicial
+    calculate();
+  </script>
+</body>
+</html>
